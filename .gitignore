@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Packaging
+build/
+dist/
+*.spec
+
+# Runtime data
+data/
+logs/
+photos/
+*.log
