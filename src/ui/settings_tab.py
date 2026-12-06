@@ -53,7 +53,7 @@ class SettingsTab(QWidget):
         st_form.setSpacing(10)
         self.station_cn_edit = QLineEdit()
         self.station_en_edit = QLineEdit()
-        self.station_en_edit.setPlaceholderText("例如：home 或 dongzhan（须与继电器配置一致）")
+        self.station_en_edit.setPlaceholderText("例如：home 或 dongzhan（须与水泵控制配置一致）")
         st_form.addRow("站点中文名称：", self.station_cn_edit)
         st_form.addRow("站点英文标识：", self.station_en_edit)
         root.addWidget(station_group)
@@ -84,7 +84,7 @@ class SettingsTab(QWidget):
         mq_form.addRow("Broker 端口：", self.broker_port_spin)
         mq_form.addRow("用户名：", self.username_edit)
         mq_form.addRow("密码：", pw_row)
-        mq_form.addRow("继电器抓拍接收窗口：", self.window_sec_spin)
+        mq_form.addRow("水泵控制抓拍接收窗口：", self.window_sec_spin)
         root.addWidget(mqtt_group)
 
         # 数据存储配置
@@ -109,7 +109,7 @@ class SettingsTab(QWidget):
         self.effective_dir_label.setWordWrap(True)
         sg_layout.addWidget(self.effective_dir_label)
 
-        notice = QLabel("说明：日志按月/日保存于 logs/YYYY-MM/log_YYYYMMDD.jsonl，仅继电器触发的照片保存于 photos/YYYY-MM/；本程序绝不自动删除任何历史记录。")
+        notice = QLabel("说明：日志按月/日保存于 logs/YYYY-MM/log_YYYYMMDD.jsonl，仅水泵控制触发的照片保存于 photos/YYYY-MM/；本程序绝不自动删除任何历史记录。")
         notice.setStyleSheet("color: #0f766e; font-size: 12px;")
         notice.setWordWrap(True)
         sg_layout.addWidget(notice)

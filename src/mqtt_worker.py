@@ -243,12 +243,12 @@ class MqttWorker(QObject):
             if not rel_path:
                 return
 
-            ch_label = f"通道{ch}（{channel_display_name(ch)}）" if ch in (1, 2, 3) else "继电器"
+            ch_label = f"通道{ch}（{channel_display_name(ch)}）" if ch in (1, 2, 3) else "水泵控制"
             rec = self._storage.append_log(
                 LogRecord.now(
                     channel=ch,
                     level="INFO",
-                    message=f"{ch_label}收到继电器触发抓拍照片",
+                    message=f"{ch_label}收到水泵控制触发抓拍照片",
                     image_path=rel_path,
                     dt=now_dt,
                 )

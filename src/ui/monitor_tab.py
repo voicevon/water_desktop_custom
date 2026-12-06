@@ -96,9 +96,9 @@ class ChannelCard(QFrame):
 class MonitorTab(QWidget):
     """
     只读实时看板：
-    - 顶部展示站点、MQTT、继电器在线、BLE 传感器及 5V 供电状态
+    - 顶部展示站点、MQTT、水泵控制在线、水位传感器及 5V 供电状态
     - 中部展示 3 路药液状态卡片
-    - 下部展示最新一张继电器触发抓拍快照（纯只读，无控制下发按钮）
+    - 下部展示最新一张水泵控制触发抓拍快照（纯只读，无控制下发按钮）
     """
 
     def __init__(self, station_display: str, parent: Optional[QWidget] = None) -> None:
@@ -127,9 +127,9 @@ class MonitorTab(QWidget):
 
         self.mqtt_badge = QLabel("MQTT: 未连接")
         self.mqtt_badge.setStyleSheet(_badge_style("#fef3c7", "#b45309"))
-        self.relay_badge = QLabel("继电器: 等待心跳")
+        self.relay_badge = QLabel("水泵控制: 等待心跳")
         self.relay_badge.setStyleSheet(_badge_style("#f1f5f9", "#475569"))
-        self.ble_badge = QLabel("热脉冲传感器: 未知")
+        self.ble_badge = QLabel("水位传感器: 未知")
         self.ble_badge.setStyleSheet(_badge_style("#f1f5f9", "#475569"))
         self.v5_badge = QLabel("5V 电源: --")
         self.v5_badge.setStyleSheet(_badge_style("#f1f5f9", "#475569"))
@@ -149,7 +149,7 @@ class MonitorTab(QWidget):
             grid.addWidget(card, 0, idx)
         root.addLayout(grid)
 
-        # 最新继电器触发快照
+        # 最新水泵控制触发快照
         photo_card = QFrame()
         photo_card.setObjectName("Card")
         p_layout = QVBoxLayout(photo_card)
@@ -157,7 +157,7 @@ class MonitorTab(QWidget):
         p_layout.setSpacing(8)
 
         p_head = QHBoxLayout()
-        p_title = QLabel("最新现场快照（仅记录继电器触发抓拍）")
+        p_title = QLabel("最新现场快照（仅记录水泵控制触发抓拍）")
         p_title.setStyleSheet("font-size: 14px; font-weight: 700; color: #0f172a;")
         self.photo_meta_label = QLabel("暂无抓拍记录")
         self.photo_meta_label.setStyleSheet("color: #64748b;")
@@ -171,7 +171,7 @@ class MonitorTab(QWidget):
         p_head.addWidget(self.btn_zoom_photo)
         p_layout.addLayout(p_head)
 
-        self.photo_label = QLabel("等待继电器水泵触发拍照...")
+        self.photo_label = QLabel("等待水泵控制触发拍照...")
         self.photo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.photo_label.setMinimumHeight(240)
         self.photo_label.setStyleSheet(
@@ -195,19 +195,19 @@ class MonitorTab(QWidget):
 
     def set_relay_online(self, online: bool) -> None:
         if online:
-            self.relay_badge.setText("继电器: 在线")
+            self.relay_badge.setText("水泵控制: 在线")
             self.relay_badge.setStyleSheet(_badge_style("#dcfce7", "#15803d"))
         else:
-            self.relay_badge.setText("继电器: 离线")
+            self.relay_badge.setText("水泵控制: 离线")
             self.relay_badge.setStyleSheet(_badge_style("#fee2e2", "#b91c1c"))
 
     def update_snapshot(self, snapshot: SystemSnapshot) -> None:
         self.set_relay_online(True)
         if snapshot.ble_connected:
-            self.ble_badge.setText("热脉冲传感器: 已连接")
+            self.ble_badge.setText("水位传感器: 已连接")
             self.ble_badge.setStyleSheet(_badge_style("#dcfce7", "#15803d"))
         else:
-            self.ble_badge.setText("热脉冲传感器: 断开")
+            self.ble_badge.setText("水位传感器: 断开")
             self.ble_badge.setStyleSheet(_badge_style("#fee2e2", "#b91c1c"))
 
         if snapshot.bus_v5_ok:

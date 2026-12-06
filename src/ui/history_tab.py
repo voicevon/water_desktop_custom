@@ -32,7 +32,7 @@ from .photo_dialog import PhotoPreviewDialog
 
 class HistoryTab(QWidget):
     """
-    核心功能页 — 历史日志与继电器触发照片查询：
+    核心功能页 — 历史日志与水泵控制触发照片查询：
     - 快捷日期（今天 / 近 7 天 / 本月）+ 自定义起止日期范围
     - 通道筛选、仅看含图、关键词防抖搜索
     - 纯时间线流水列表，缩略图点击弹窗大图预览

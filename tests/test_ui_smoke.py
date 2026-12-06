@@ -71,7 +71,7 @@ class TestUiSmoke(unittest.TestCase):
                 LogRecord.now(
                     channel=1,
                     level="INFO",
-                    message="通道1（次氯酸钠）收到继电器触发抓拍照片",
+                    message="通道1（次氯酸钠）收到水泵控制触发抓拍照片",
                     image_path=rel_photo,
                     dt=now_dt,
                 )
@@ -123,6 +123,8 @@ class TestUiSmoke(unittest.TestCase):
             )
             assert snap is not None
             win.monitor_tab.update_snapshot(snap)
+            self.assertEqual(win.monitor_tab.relay_badge.text(), "水泵控制: 在线")
+            self.assertEqual(win.monitor_tab.ble_badge.text(), "水位传感器: 已连接")
             self.assertIn("正在取头样", win.monitor_tab._cards[1].stage_label.text())
 
             # 设置页保存配置（含 mock 自启注册表）
@@ -189,7 +191,7 @@ class TestUiSmoke(unittest.TestCase):
             worker._on_message(None, None, FakeMsg("water/photo/status/dongzhan", make_valid_jpeg_bytes(), retain=False))
             self.assertIsNone(storage.get_latest_photo_path())
 
-            # 继电器触发抓拍应放行并落盘
+            # 水泵控制触发抓拍应放行并落盘
             worker._on_message(None, None, FakeMsg("water/photo/take", b'{"site_name":"dongzhan","action":"capture","source":"relay","channel":1}'))
             worker._on_message(None, None, FakeMsg("water/photo/status/dongzhan", make_valid_jpeg_bytes(), retain=False))
             latest = storage.get_latest_photo_path()

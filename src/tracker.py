@@ -13,7 +13,7 @@ from .storage import LogRecord, MAX_PHOTO_BYTES
 
 class RelayStatusTracker:
     """
-    监听继电器 system/status 快照，仅在状态跳变、有液边沿、水泵启停或硬件异常变化时生成业务日志。
+    监听水泵控制 system/status 快照，仅在状态跳变、有液边沿、水泵启停或硬件异常变化时生成业务日志。
     连接后第一帧仅作为基线，避免启动软件时产生伪跳变日志；心跳周期重复数据不会刷屏记录。
     """
 
@@ -47,7 +47,7 @@ class RelayStatusTracker:
                 LogRecord.now(
                     channel=0,
                     level="INFO",
-                    message="继电器设备心跳恢复在线",
+                    message="水泵控制设备心跳恢复在线",
                     dt=current_dt,
                 )
             )
@@ -66,7 +66,7 @@ class RelayStatusTracker:
                     LogRecord.now(
                         channel=0,
                         level="INFO",
-                        message="热脉冲传感器 BLE 连接恢复",
+                        message="水位传感器 BLE 连接恢复",
                         dt=current_dt,
                     )
                 )
@@ -75,7 +75,7 @@ class RelayStatusTracker:
                     LogRecord.now(
                         channel=0,
                         level="WARN",
-                        message="热脉冲传感器 BLE 连接断开",
+                        message="水位传感器 BLE 连接断开",
                         dt=current_dt,
                     )
                 )
@@ -165,7 +165,7 @@ class RelayStatusTracker:
             return LogRecord.now(
                 channel=0,
                 level="WARN",
-                message="继电器设备心跳超时离线",
+                message="水泵控制设备心跳超时离线",
                 dt=now_dt,
             )
         return None

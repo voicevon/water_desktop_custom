@@ -146,7 +146,7 @@ class TestProtocolAndTracker(unittest.TestCase):
         assert s3 is not None
         events = tracker.process_snapshot(s3)
         messages = [e.message for e in events]
-        self.assertTrue(any("BLE 连接断开" in m for m in messages))
+        self.assertTrue(any("水位传感器 BLE 连接断开" in m for m in messages))
         self.assertTrue(any("5V 供电异常" in m for m in messages))
         self.assertTrue(any("检测到有液" in m for m in messages))
         self.assertTrue(any("正在取头样" in m for m in messages))
@@ -158,6 +158,7 @@ class TestProtocolAndTracker(unittest.TestCase):
         self.assertIsNotNone(timeout_rec)
         assert timeout_rec is not None
         self.assertEqual(timeout_rec.level, "WARN")
+        self.assertEqual(timeout_rec.message, "水泵控制设备心跳超时离线")
         self.assertFalse(tracker.is_relay_online)
         # 超时后不重复报离线
         self.assertIsNone(tracker.check_heartbeat_timeout(200.0))
@@ -166,7 +167,7 @@ class TestProtocolAndTracker(unittest.TestCase):
         s4 = parse_system_status(make_status_payload(uptime=210, ch1_stage=3, ch1_remark="正在取头样", ch1_detected=True, ch1_pump=True, ch1_on_count=1), 210.0)
         assert s4 is not None
         rec_back = tracker.process_snapshot(s4)
-        self.assertTrue(any("心跳恢复在线" in r.message for r in rec_back))
+        self.assertTrue(any("水泵控制设备心跳恢复在线" in r.message for r in rec_back))
         self.assertTrue(tracker.is_relay_online)
 
 
@@ -225,7 +226,7 @@ class TestFileStorage(unittest.TestCase):
             # 写入跨月日志
             storage.append_log(LogRecord("2026-11-30", "23:50:01", 1, "INFO", "通道1（次氯酸钠）水泵启动", rel_p1))
             storage.append_log(LogRecord("2026-12-04", "08:15:20", 2, "INFO", "通道2（碳源）状态跳转：正在取头样"))
-            storage.append_log(LogRecord("2026-12-04", "08:15:23", 2, "INFO", "通道2（碳源）收到继电器触发抓拍照片", rel_p2))
+            storage.append_log(LogRecord("2026-12-04", "08:15:23", 2, "INFO", "通道2（碳源）收到水泵控制触发抓拍照片", rel_p2))
 
             self.assertTrue((data_dir / "logs" / "2026-11" / "log_20261130.jsonl").is_file())
             self.assertTrue((data_dir / "logs" / "2026-12" / "log_20261204.jsonl").is_file())
