@@ -176,14 +176,14 @@ class TestRelayPhotoGate(unittest.TestCase):
         gate = RelayPhotoGate(station_en="home", window_sec=45.0)
 
         # 手机端手动触发（无 source="relay"）应被忽略
-        self.assertIsNone(gate.on_photo_take('{"site_name":"home","action":"capture"}', 10.0))
+        self.assertIsNone(gate.on_photo_take('{"target":"camera","action":"capture"}', 10.0))
         self.assertIsNone(gate.on_photo_arrived(b"\xff\xd8\xff\xe0phone", is_retained=False, now_mono=11.0))
 
-        # 其他站点 relay 触发应被忽略
-        self.assertIsNone(gate.on_photo_take('{"site_name":"other","action":"capture","source":"relay","channel":1}', 12.0))
+        # 非 camera 目标指令（如重启）应被忽略
+        self.assertIsNone(gate.on_photo_take('{"target":"relay","action":"restart","source":"relay"}', 12.0))
 
         # 本站点 relay 通道 2 触发 -> 进入窗口
-        ch = gate.on_photo_take('{"site_name":"home","action":"capture","source":"relay","channel":2}', 20.0)
+        ch = gate.on_photo_take('{"target":"camera","action":"capture","source":"relay","channel":2}', 20.0)
         self.assertEqual(ch, 2)
 
         # Retained 旧图应被忽略且不消耗窗口
@@ -194,16 +194,16 @@ class TestRelayPhotoGate(unittest.TestCase):
         self.assertEqual(gate.on_photo_arrived(img_a, is_retained=False, now_mono=25.0), 2)
 
         # 即使再次触发相同图片，SHA-256 去重应拦截
-        self.assertEqual(gate.on_photo_take('{"site_name":"home","action":"capture","source":"relay","channel":2}', 26.0), 2)
+        self.assertEqual(gate.on_photo_take('{"target":"camera","action":"capture","source":"relay","channel":2}', 26.0), 2)
         self.assertIsNone(gate.on_photo_arrived(img_a, is_retained=False, now_mono=27.0))
 
         # 超时窗口（>45s）应被拒绝
-        self.assertEqual(gate.on_photo_take('{"site_name":"home","action":"capture","source":"relay","channel":3}', 30.0), 3)
+        self.assertEqual(gate.on_photo_take('{"target":"camera","action":"capture","source":"relay","channel":3}', 30.0), 3)
         self.assertIsNone(gate.on_photo_arrived(b"\xff\xd8\xff\xe0frameB", is_retained=False, now_mono=80.0))
 
         # 多通道并发 FIFO 顺序匹配
-        self.assertEqual(gate.on_photo_take('{"site_name":"home","action":"capture","source":"relay","channel":1}', 100.0), 1)
-        self.assertEqual(gate.on_photo_take('{"site_name":"home","action":"capture","source":"relay","channel":3}', 101.0), 3)
+        self.assertEqual(gate.on_photo_take('{"target":"camera","action":"capture","source":"relay","channel":1}', 100.0), 1)
+        self.assertEqual(gate.on_photo_take('{"target":"camera","action":"capture","source":"relay","channel":3}', 101.0), 3)
         self.assertEqual(gate.on_photo_arrived(b"\xff\xd8\xff\xe0img1", is_retained=False, now_mono=102.0), 1)
         self.assertEqual(gate.on_photo_arrived(b"\xff\xd8\xff\xe0img3", is_retained=False, now_mono=103.0), 3)
 
@@ -268,6 +268,18 @@ class TestAutostartMocked(unittest.TestCase):
         self.assertIn("--minimized", cmd)
         set_autostart(False, reg_backend=fake)
         self.assertFalse(is_autostart_enabled(reg_backend=fake))
+
+
+class TestMqttClientId(unittest.TestCase):
+    def test_generate_client_id_unique_and_mqtt_311_compliant(self) -> None:
+        from src.mqtt_worker import generate_client_id
+
+        ids = {generate_client_id() for _ in range(1000)}
+        self.assertEqual(len(ids), 1000)
+        for cid in ids:
+            self.assertTrue(cid.startswith("wst_dsk_"))
+            self.assertEqual(len(cid), 20)
+            self.assertLessEqual(len(cid), 23)
 
 
 if __name__ == "__main__":

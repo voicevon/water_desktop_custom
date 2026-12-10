@@ -211,7 +211,9 @@ class RelayPhotoGate:
         if not isinstance(obj, dict):
             return None
 
-        if obj.get("site_name") != self.station_en:
+        if obj.get("target") not in ("camera", "all"):
+            return None
+        if obj.get("site_name") is not None and obj.get("site_name") != self.station_en:
             return None
         if obj.get("action") != "capture":
             return None

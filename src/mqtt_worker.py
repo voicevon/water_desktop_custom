@@ -11,14 +11,23 @@ from PySide6.QtCore import QObject, QTimer, Signal
 
 from .config import AppConfig
 from .protocol import (
-    TOPIC_PHOTO_TAKE,
     channel_display_name,
     parse_system_status,
+    topic_down_cmd,
     topic_photo_status,
     topic_system_status,
 )
 from .storage import FileStorage, LogRecord
 from .tracker import RelayPhotoGate, RelayStatusTracker
+
+
+DEFAULT_CLIENT_ID_PREFIX = "wst_dsk"
+
+
+def generate_client_id(prefix: str = DEFAULT_CLIENT_ID_PREFIX) -> str:
+    """生成全局唯一的 MQTT Client ID（附带 12 位随机 hex，总长 <= 23，杜绝多客户端冲突）。"""
+    clean_prefix = (prefix or DEFAULT_CLIENT_ID_PREFIX).strip()[:10] or DEFAULT_CLIENT_ID_PREFIX
+    return f"{clean_prefix}_{uuid.uuid4().hex[:12]}"
 
 
 class MqttWorker(QObject):
@@ -113,7 +122,7 @@ class MqttWorker(QObject):
 
     def _connect_client(self) -> None:
         cfg = self._config
-        client_id = f"water_desktop_{uuid.uuid4().hex[:8]}"
+        client_id = generate_client_id()
         client = mqtt.Client(
             callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
             client_id=client_id,
@@ -155,7 +164,7 @@ class MqttWorker(QObject):
             self._connected = True
             station = self._config.station_en
             client.subscribe(topic_system_status(station), qos=1)
-            client.subscribe(TOPIC_PHOTO_TAKE, qos=1)
+            client.subscribe(topic_down_cmd(station), qos=1)
             client.subscribe(topic_photo_status(station), qos=1)
 
             self.connection_changed.emit(
@@ -220,7 +229,7 @@ class MqttWorker(QObject):
             self.snapshot_updated.emit(snapshot)
             return
 
-        if topic == TOPIC_PHOTO_TAKE:
+        if topic == topic_down_cmd(station):
             try:
                 text = msg.payload.decode("utf-8", errors="replace")
             except Exception:

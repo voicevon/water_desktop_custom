@@ -25,15 +25,16 @@ STAGE_REMARKS: Dict[int, str] = {
     10: "采样流程结束",
 }
 
-TOPIC_PHOTO_TAKE = "water/photo/take"
+def topic_down_cmd(station: str) -> str:
+    return f"w/{station}/down/cmd"
 
 
 def topic_system_status(station: str) -> str:
-    return f"water/{station}/system/status"
+    return f"w/{station}/up/status"
 
 
 def topic_photo_status(station: str) -> str:
-    return f"water/photo/status/{station}"
+    return f"w/{station}/up/photo"
 
 
 def channel_display_name(channel: int) -> str:

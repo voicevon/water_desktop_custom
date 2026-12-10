@@ -173,7 +173,7 @@ class TestUiSmoke(unittest.TestCase):
                 b'{"id":2,"active":false,"stage":1,"pump_on":false,"on_count":0,"detected":false},'
                 b'{"id":3,"active":false,"stage":1,"pump_on":false,"on_count":0,"detected":false}]}'
             )
-            worker._on_message(None, None, FakeMsg("water/dongzhan/system/status", base_payload))
+            worker._on_message(None, None, FakeMsg("w/dongzhan/up/status", base_payload))
             self.assertEqual(storage.count_logs_on_date(datetime.now().date()), 0)
 
             # 第二帧：通道 1 有液 + 取头样 + 水泵启动
@@ -183,17 +183,17 @@ class TestUiSmoke(unittest.TestCase):
                 b'{"id":2,"active":false,"stage":1,"pump_on":false,"on_count":0,"detected":false},'
                 b'{"id":3,"active":false,"stage":1,"pump_on":false,"on_count":0,"detected":false}]}'
             )
-            worker._on_message(None, None, FakeMsg("water/dongzhan/system/status", active_payload))
+            worker._on_message(None, None, FakeMsg("w/dongzhan/up/status", active_payload))
             self.assertEqual(storage.count_logs_on_date(datetime.now().date()), 3)
 
             # 手机端抓拍触发应被忽略，不保存图片
-            worker._on_message(None, None, FakeMsg("water/photo/take", b'{"site_name":"dongzhan","action":"capture"}'))
-            worker._on_message(None, None, FakeMsg("water/photo/status/dongzhan", make_valid_jpeg_bytes(), retain=False))
+            worker._on_message(None, None, FakeMsg("w/dongzhan/down/cmd", b'{"target":"camera","action":"capture"}'))
+            worker._on_message(None, None, FakeMsg("w/dongzhan/up/photo", make_valid_jpeg_bytes(), retain=False))
             self.assertIsNone(storage.get_latest_photo_path())
 
             # 水泵控制触发抓拍应放行并落盘
-            worker._on_message(None, None, FakeMsg("water/photo/take", b'{"site_name":"dongzhan","action":"capture","source":"relay","channel":1}'))
-            worker._on_message(None, None, FakeMsg("water/photo/status/dongzhan", make_valid_jpeg_bytes(), retain=False))
+            worker._on_message(None, None, FakeMsg("w/dongzhan/down/cmd", b'{"target":"camera","action":"capture","source":"relay","channel":1}'))
+            worker._on_message(None, None, FakeMsg("w/dongzhan/up/photo", make_valid_jpeg_bytes(), retain=False))
             latest = storage.get_latest_photo_path()
             self.assertIsNotNone(latest)
             assert latest is not None
